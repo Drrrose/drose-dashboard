@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.log
+egx-market-dashboard
+egx-market-dashboard.exe
+.DS_Store

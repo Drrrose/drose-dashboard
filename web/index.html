@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050607">
+  <meta name="description" content="Personal read-only Egyptian Exchange (EGX) market dashboard and Telda Invest monitor">
+  <title>EGX Market — Personal Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview" data-go="overview" aria-label="EGX Terminal home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V10m0 0 6-6 4 4 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>
+      </span>
+      <span class="brand-text">EGX<small>TERMINAL</small></span>
+    </a>
+
+    <nav class="nav-group" aria-label="Primary navigation">
+      <span class="nav-label" aria-hidden="true">Market</span>
+      <button class="nav-btn active" data-page="overview">Overview</button>
+      <button class="nav-btn" data-page="heatmap">Heatmap</button>
+      <button class="nav-btn" data-page="sectors">Sectors</button>
+      <button class="nav-btn" data-page="news">News</button>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <span class="nav-label private-label" aria-hidden="true">Private</span>
+      <button class="nav-btn private-tab" data-page="portfolio">Portfolio</button>
+      <button class="nav-btn private-tab" data-page="watchlist">Watchlist</button>
+      <button class="nav-btn private-tab" data-page="transactions">Transactions</button>
+      <button class="nav-btn private-tab" data-page="connections">Connections</button>
+    </nav>
+
+    <div class="top-meta">
+      <span class="status-pill" title="Data freshness">
+        <span class="status-dot demo" id="status-dot" aria-hidden="true"></span>
+        <span id="market-status">DEMO DATA</span>
+      </span>
+      <span class="currency" title="Currency">EGP</span>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light / dark theme" title="Toggle theme">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="ticker-tape" aria-hidden="true" title="All listed symbols in the current snapshot. Open a stock from the table below for details.">
+    <span class="ticker-label">EGX tape</span>
+    <div class="ticker-viewport"><div class="ticker-track" id="ticker-track"><span class="ticker-item muted">Loading snapshot…</span></div></div>
+  </div>
+
+  <main id="app-main">
+    <!-- OVERVIEW -->
+    <section class="page active" id="overview-page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">EGYPTIAN EXCHANGE · <span id="session-badge">SESSION —</span></p>
+          <h1>Market overview</h1>
+          <p class="muted">What is happening in the Egyptian market today — indices, breadth, movers, and the full directory.</p>
+        </div>
+        <div class="heading-controls">
+          <div class="date-control">
+            <label for="market-date">Trading date</label>
+            <input id="market-date" type="date">
+          </div>
+          <button id="refresh-btn" class="ghost-btn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div class="notice" id="data-notice" role="status"><strong>Demo mode:</strong> illustrative sample data only — not live, delayed, or historical EGX quotes.</div>
+
+      <div class="indices-row" id="indices-row" aria-label="Market indices">
+        <div class="index-card skeleton-card" aria-hidden="true"><div class="skeleton sk-line w40"></div><div class="skeleton sk-line w60"></div></div>
+        <div class="index-card skeleton-card" aria-hidden="true"><div class="skeleton sk-line w40"></div><div class="skeleton sk-line w60"></div></div>
+        <div class="index-card skeleton-card" aria-hidden="true"><div class="skeleton sk-line w40"></div><div class="skeleton sk-line w60"></div></div>
+      </div>
+
+      <section class="stats-grid" id="stats" aria-label="Market breadth summary">
+        <article class="stat-card stat-breadth">
+          <div class="stat-head"><span>Market breadth</span><small>Advancers vs. decliners</small></div>
+          <div class="breadth-segments" aria-hidden="true">
+            <span class="seg seg-up" id="breadth-seg-up"></span>
+            <span class="seg seg-down" id="breadth-seg-down"></span>
+            <span class="seg seg-flat" id="breadth-seg-flat"></span>
+          </div>
+          <div class="breadth-legend">
+            <span class="ble ble-up"><i aria-hidden="true"></i>Advancing <strong class="positive" id="advancers">—</strong> <small id="up-pct">—</small></span>
+            <span class="ble ble-down"><i aria-hidden="true"></i>Declining <strong class="negative" id="decliners">—</strong> <small id="down-pct">—</small></span>
+            <span class="ble ble-flat"><i aria-hidden="true"></i>Unchanged <strong id="unchanged">—</strong></span>
+          </div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span>Traded value</span><small>EGP turnover</small></div>
+          <strong class="stat-big" id="total-value">—</strong>
+          <small id="total-volume">—</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span>Listed securities</span><small>In this snapshot</small></div>
+          <strong class="stat-big" id="total">—</strong>
+          <small>Symbols with a daily quote</small>
+        </article>
+      </section>
+
+      <section class="movers-grid">
+        <article class="panel compact-panel">
+          <div class="panel-heading"><div><p class="eyebrow">DAILY LEADERS</p><h2>Top gainers</h2></div><span class="chip chip-up" aria-hidden="true">▲ best today</span></div>
+          <div id="top-gainers" class="movers-list"><div class="empty">Loading…</div></div>
+        </article>
+        <article class="panel compact-panel">
+          <div class="panel-heading"><div><p class="eyebrow eyebrow-neg">DAILY LAGGARDS</p><h2>Top losers</h2></div><span class="chip chip-down" aria-hidden="true">▼ weakest today</span></div>
+          <div id="top-losers" class="movers-list"><div class="empty">Loading…</div></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">MARKET DIRECTORY</p>
+            <h2>Stocks</h2>
+          </div>
+          <div class="filters">
+            <div class="search-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="search" type="search" placeholder="Search symbol, name, or Arabic…" aria-label="Search stocks">
+              <kbd title="Press / anywhere to jump to search">/</kbd>
+            </div>
+            <select id="sector-filter" aria-label="Filter by sector"><option value="">All sectors</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><button class="sort-btn" data-sort="symbol">Company</button></th>
+                <th>Sector</th>
+                <th class="num"><button class="sort-btn" data-sort="price">Price (EGP)</button></th>
+                <th class="num"><button class="sort-btn" data-sort="change">Change (EGP)</button></th>
+                <th class="num"><button class="sort-btn" data-sort="change_pct">Change %</button></th>
+                <th class="num"><button class="sort-btn" data-sort="volume">Volume</button></th>
+                <th class="num"><button class="sort-btn" data-sort="market_cap">Market cap</button></th>
+                <th class="num">Watch</th>
+              </tr>
+            </thead>
+            <tbody id="stocks-body"><tr><td colspan="8" class="empty">Loading market data…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="result-count">—</span>
+          <span id="last-updated">Updated —</span>
+        </div>
+      </section>
+    </section>
+
+    <!-- HEATMAP -->
+    <section class="page" id="heatmap-page">
+      <div class="page-heading tm-heading">
+        <div>
+          <p class="eyebrow">MARKET HEATMAP · TREEMAP</p>
+          <h1>Heatmap</h1>
+          <p class="muted" id="sizing-disclosure">Tile area ∝ market cap · Colour = daily change. Click a tile for details; hover or tab for price and market cap.</p>
+        </div>
+        <div class="heading-controls">
+          <div class="date-control"><label for="heatmap-date">Trading date</label><input id="heatmap-date" type="date"></div>
+        </div>
+      </div>
+
+      <div class="tm-toolbar" role="group" aria-label="Heatmap filters">
+        <div class="tm-group">
+          <label for="heatmap-sector-filter">Sector</label>
+          <select id="heatmap-sector-filter" class="inline-select" aria-label="Filter heatmap by sector"><option value="">All sectors</option></select>
+        </div>
+        <div class="tm-group tm-grow">
+          <label for="tm-search">Symbol / company</label>
+          <input id="tm-search" type="search" placeholder="e.g. COMI or Telecom" aria-label="Filter tiles by symbol or company">
+        </div>
+        <div class="tm-group">
+          <label for="tm-dir">Direction</label>
+          <select id="tm-dir" class="inline-select" aria-label="Filter by daily direction">
+            <option value="all">All moves</option>
+            <option value="gainers">Gainers only</option>
+            <option value="losers">Losers only</option>
+            <option value="flat">Unchanged only</option>
+          </select>
+        </div>
+        <div class="tm-group">
+          <label for="tm-minmove">Min move <output id="tm-minmove-val" for="tm-minmove">Any</output></label>
+          <input id="tm-minmove" type="range" min="0" max="5" step="0.5" value="0" aria-label="Minimum absolute daily move in percent">
+        </div>
+        <div class="tm-group">
+          <span class="tm-label" id="tm-size-label">Tile size</span>
+          <div class="segmented" id="tm-size" role="group" aria-labelledby="tm-size-label">
+            <button type="button" data-size="cap" class="active">Market cap</button>
+            <button type="button" data-size="equal">Equal</button>
+          </div>
+        </div>
+        <div class="tm-group">
+          <span class="tm-label" id="tm-scale-label">Colour scale</span>
+          <div class="segmented" id="tm-scale" role="group" aria-labelledby="tm-scale-label">
+            <button type="button" data-scale="1">±1%</button>
+            <button type="button" data-scale="3" class="active">±3%</button>
+            <button type="button" data-scale="5">±5%</button>
+            <button type="button" data-scale="10">±10%</button>
+          </div>
+        </div>
+        <div class="tm-actions">
+          <button id="toggle-heatmap-table" class="ghost-btn" type="button">Table view</button>
+          <button id="tm-reset" class="ghost-btn" type="button">Reset filters</button>
+        </div>
+      </div>
+
+      <div class="tm-wrap">
+        <div id="treemap" class="treemap" role="group" aria-label="Market heatmap treemap, tiles sized by market capitalisation and coloured by daily change"><div class="empty">Loading heatmap…</div></div>
+        <div class="tm-foot">
+          <span class="tm-meta" id="heatmap-meta-note">Illustrative sample data · not live quotes</span>
+          <span class="tm-legend" aria-hidden="true">
+            <span id="tm-leg-min">−3%</span>
+            <span class="tm-leg-bar"><i class="lg-r3"></i><i class="lg-r2"></i><i class="lg-r1"></i><i class="lg-0"></i><i class="lg-g1"></i><i class="lg-g2"></i><i class="lg-g3"></i></span>
+            <span id="tm-leg-max">+3%</span>
+          </span>
+        </div>
+      </div>
+
+      <div id="heatmap-table-wrap" class="panel hidden">
+        <div class="panel-heading"><div><p class="eyebrow">ACCESSIBLE ALTERNATIVE</p><h2>Heatmap data table</h2></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Symbol</th><th>Company</th><th>Sector</th><th class="num">Price (EGP)</th><th class="num">Change %</th><th class="num">Market cap</th></tr></thead>
+            <tbody id="heatmap-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <section class="panel breadth-panel">
+        <div class="panel-heading"><div><p class="eyebrow">DAILY MARKET BREADTH</p><h2>Advancers vs. decliners by sector</h2></div></div>
+        <div id="sector-breadth" class="breadth-list"></div>
+      </section>
+    </section>
+
+    <!-- SECTORS -->
+    <section class="page" id="sectors-page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">SECTOR SUMMARY</p>
+          <h1>Sectors</h1>
+          <p class="muted">Breadth, market cap, and unweighted average daily change per sector. Click a top mover to open the stock.</p>
+        </div>
+      </div>
+      <div class="notice"><strong>Methodology note:</strong> sector percentages are labelled as <em>unweighted averages</em> of listed constituents in the active dataset — not official EGX sector indices.</div>
+      <div id="sectors-grid" class="sector-cards-grid"><div class="panel empty-panel"><div class="empty">Loading sectors…</div></div></div>
+    </section>
+
+    <!-- NEWS -->
+    <section class="page" id="news-page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">MARKET &amp; COMPANY NEWS</p>
+          <h1>News</h1>
+          <p class="muted">Attributed headlines with original source links and publication timestamps.</p>
+        </div>
+        <div class="filters">
+          <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="news-symbol" type="search" placeholder="Filter by symbol (e.g. COMI)" aria-label="Filter news by symbol">
+          </div>
+          <button id="news-refresh" class="ghost-btn" type="button">Filter</button>
+        </div>
+      </div>
+      <div id="news-content" class="news-list"><div class="panel empty-panel"><div class="empty">Loading news status…</div></div></div>
+    </section>
+
+    <!-- PRIVATE: PORTFOLIO -->
+    <section class="page" id="portfolio-page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow private-eyebrow">PRIVATE · LOCAL READ-ONLY</p>
+          <h1>Portfolio</h1>
+          <p class="muted">Read-only snapshot from your authorized Telda account (no orders or transfers).</p>
+        </div>
+        <span class="chip chip-private">Read-only</span>
+      </div>
+      <div id="portfolio-content" class="panel empty-panel"><div class="empty">Checking Telda connection…</div></div>
+    </section>
+
+    <!-- PRIVATE: WATCHLIST -->
+    <section class="page" id="watchlist-page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow private-eyebrow">PRIVATE · APP-OWNED WATCHLIST</p>
+          <h1>Watchlist</h1>
+          <p class="muted">Stored locally in this app (separate from any Telda watchlist).</p>
+        </div>
+        <span class="chip chip-private" id="watchlist-count">0 saved</span>
+      </div>
+      <section class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">ADD SYMBOL</p><h2>Track a ticker</h2></div>
+          <form id="watchlist-form" class="filters">
+            <input id="watchlist-symbol" type="text" maxlength="16" placeholder="Ticker (e.g. COMI)" required aria-label="Ticker symbol">
+            <input id="watchlist-note" type="text" maxlength="160" placeholder="Optional note" aria-label="Optional note">
+            <button class="primary-btn" type="submit">Add</button>
+          </form>
+        </div>
+        <div id="watchlist-feedback" class="inline-feedback hidden" role="status"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Symbol</th><th>Company</th><th class="num">Price (EGP)</th><th class="num">Change %</th><th>Note</th><th>Added</th><th class="num">Action</th></tr></thead>
+            <tbody id="watchlist-body"><tr><td colspan="7" class="empty">No symbols saved yet.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- PRIVATE: TRANSACTIONS -->
+    <section class="page" id="transactions-page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow private-eyebrow">PRIVATE · LOCAL READ-ONLY</p>
+          <h1>Transactions</h1>
+          <p class="muted">Read-only history from Telda once the MCP connection is verified.</p>
+        </div>
+        <span class="chip chip-private">Read-only</span>
+      </div>
+      <div id="transactions-content" class="panel empty-panel"><div class="empty">Checking Telda connection…</div></div>
+    </section>
+
+    <!-- PRIVATE: CONNECTIONS -->
+    <section class="page" id="connections-page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow private-eyebrow">PRIVATE · INTEGRATIONS</p>
+          <h1>Connections</h1>
+          <p class="muted">Telda MCP discovery status, read-only boundary, and disconnect controls.</p>
+        </div>
+      </div>
+      <div id="connections-content" class="panel detail-card"><div class="empty">Loading connection status…</div></div>
+    </section>
+  </main>
+
+  <!-- STOCK DETAIL DRAWER -->
+  <div id="detail-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="detail-sector">—</p>
+          <h2 id="detail-title">—</h2>
+          <p class="muted" id="detail-arabic"></p>
+        </div>
+        <button id="detail-close" class="icon-btn icon-btn-lg" type="button" aria-label="Close stock details">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="detail-hero"></div>
+      <div class="detail-stats" id="detail-stats"></div>
+      <div class="detail-actions">
+        <button id="detail-watch-btn" class="primary-btn" type="button">Add to watchlist</button>
+        <span class="muted small" id="detail-provenance">—</span>
+      </div>
+      <div class="history-box">
+        <div class="history-head">
+          <h3>Historical prices</h3>
+          <div class="range-btns" id="range-btns" role="group" aria-label="Price history range">
+            <button data-range="1D" class="range-btn" type="button">1D</button>
+            <button data-range="1W" class="range-btn" type="button">1W</button>
+            <button data-range="1M" class="range-btn active" type="button">1M</button>
+            <button data-range="3M" class="range-btn" type="button">3M</button>
+            <button data-range="6M" class="range-btn" type="button">6M</button>
+            <button data-range="1Y" class="range-btn" type="button">1Y</button>
+            <button data-range="5Y" class="range-btn" type="button">5Y</button>
+          </div>
+        </div>
+        <div id="history-content" class="empty">Select a stock to inspect history.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEATMAP TOOLTIP -->
+  <div id="tile-tooltip" class="tile-tooltip hidden" role="tooltip"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <span>EGX MARKET DASHBOARD · READ-ONLY LOCAL MODE</span>
+    <span>Demo data is illustrative and not investment advice · Not affiliated with the Egyptian Exchange or Telda</span>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
